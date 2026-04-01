@@ -1,0 +1,585 @@
+
+import java.awt.BorderLayout;//Importing the necessary Libraries
+import java.awt.Color;//Importing the necessary Libraries
+import java.awt.print.PrinterException;//Importing the necessary Libraries
+import java.io.BufferedReader;//Importing the necessary Libraries
+import java.io.File;//Importing the necessary Libraries
+import java.io.FileNotFoundException;//Importing the necessary Libraries
+import java.io.FileReader;//Importing the necessary Libraries
+import java.io.FileWriter;//Importing the necessary Libraries
+import java.io.IOException;//Importing the necessary Libraries
+import java.text.SimpleDateFormat;//Importing the necessary Libraries
+import java.util.Calendar;//Importing the necessary Libraries
+import java.util.logging.Level;//Importing the necessary Libraries
+import java.util.logging.Logger;//Importing the necessary Libraries
+import javax.swing.JFileChooser;//Importing the necessary Libraries
+import javax.swing.JLabel;//Importing the necessary Libraries
+import javax.swing.JOptionPane;//Importing the necessary Libraries
+import javax.swing.JPanel;//Importing the necessary Libraries
+import javax.swing.JTextField;//Importing the necessary Libraries
+import javax.swing.RowFilter; //Importing the necessary Libraries
+import javax.swing.table.DefaultTableModel; //Importing the necessary Libraries
+import javax.swing.table.TableRowSorter;  //Importing the necessary Libraries
+
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+/**
+ *
+ * 
+ */
+
+public class HomeInventory extends javax.swing.JFrame {  //JAVA INHERITANCE FROM CLASS HomeInventory
+String clock ; // Declaring the Global Variables
+JPanel panel1,panel2,panel3;// Declaring the Global Variables
+JLabel l1,l2,l3,l4,l5,l6,l7;// Declaring the Global Variables
+JTextField f1,f2,f3,f4,f5,f6,f7;// Declaring the Global Variables
+    /**
+     * Creates new form HomeInventory
+     */
+    public HomeInventory() {
+        initComponents();
+        setTitle("ALABA HOME INVENTORY APP");//title of application
+    }
+//METHODS FOR HOME INVENTORY
+    String loadItems(String pth){ //LoadItem Method defined
+        BufferedReader br = null;
+    try {
+        br = new BufferedReader(new FileReader(pth));// using the Buffered Reader to read items from text file
+    } catch (FileNotFoundException ex) {
+        
+    }
+                try{
+                    StringBuilder builder = new StringBuilder();// using String Builder to store output from the text file
+                    String rd = null;
+    try {
+        rd = br.readLine();
+    } catch (IOException ex) {// Exception Handling
+        
+    }
+                              
+                    while(rd != null){ // while loop iterating through the text file 
+                        builder.append(rd+"     ");
+                        builder.append(System.lineSeparator());
+                        rd = br.readLine();
+                    }
+                   String viewTxt = builder.toString();
+                   System.out.print(viewTxt);
+  JOptionPane.showMessageDialog(null, viewTxt,"HOME INVENTORY LOADED FROM FILE "
+          ,JOptionPane.INFORMATION_MESSAGE);// Displays the Output from the Text file using Message Box
+                } catch (FileNotFoundException ex) {// Exception Handling
+        
+    } catch (IOException ex) {// Exception Handling
+        
+    }
+        
+        return pth;
+    }
+    String addItem(int itemNum,String itemName,String itemCateg,
+            int itemQuant,String itemCond,String itemLoca,double itemPrice){
+        //int positn = Integer.parseInt(itemNum);
+            jTable1.setValueAt(itemNum,itemNum-1,0);            //adding serial number to table
+        jTable1.setValueAt(itemName,itemNum-1,1);           //adding Item Name to Table
+        jTable1.setValueAt(itemCateg,itemNum-1,2);           //adding Item Category to Table
+        jTable1.setValueAt(itemQuant,itemNum-1,3);            //adding Item Quantity to Table
+        jTable1.setValueAt(itemCond,itemNum-1,4);           //adding Item Condition to Table
+        jTable1.setValueAt(itemLoca,itemNum-1,5);           //adding Item Location to Table
+        jTable1.setValueAt(itemPrice,itemNum-1,6);            //adding Item Price to Table
+            
+        return itemName;
+        }
+    
+    
+    String saveItems(String pth){
+        
+        String []colName;   // declaration of array for column
+int count=0;  // declaration of count variables
+int count2=0;  // declaration of count variables
+int num1 = jTable1.getColumnCount();
+colName = new String[num1];
+String []items; // declaration of array for items
+int num2 = jTable1.getRowCount();// getting total number of rows
+int tcell = (num2 * num1);   // getting total number of cells in the table
+items = new String[tcell+1];  //creating the items array with the total number of cell in table
+        for(int row=0; row < jTable1.getRowCount(); row++){ //loop for row calculations
+
+for(int col=0; col< jTable1.getColumnCount(); col++){ //loop for column calculations
+colName[col] = jTable1.getColumnName(col);// getting column names and storing in an array
+
+        items[count] = String.valueOf((jTable1.getValueAt(row,col))); // getting item values from table and storing in an array
+count++;
+}
+}
+
+        
+        try {   // Error Handler for a Robust Application
+      FileWriter myWriter = new FileWriter(pth+".txt");
+      for(int col=0; col< jTable1.getColumnCount(); col++){
+          myWriter.write(colName[col]+"   "); // writing columName to text file
+      }
+      myWriter.write(System.getProperty("line.separator"));   //Go to next line after writing Column Names
+      for(int i=0; i< items.length; i++){
+if(items[i]!= "null" && items[i]!= null){
+          myWriter.write(items[i]+"                "); // writing items to text file row by row leaving sufficient space between each cell item
+          count2++;
+          if(count2 ==7){
+      myWriter.write(System.getProperty("line.separator")); //Go to next line after each row
+              count2= 0;
+          }
+}
+      }
+      myWriter.write(System.getProperty("line.separator")); //Go to next line and write the date for HomeInventory
+      myWriter.write(System.getProperty("line.separator"));
+      myWriter.write(System.getProperty("line.separator"));
+      
+          myWriter.write("DATE AND TIME OF INVENTORY: "+clock);//writing the date and time to the text file
+      myWriter.close();
+      JOptionPane.showMessageDialog(null,"YOUR HOME INVENTORY HAS BEEN SAVED SUCCESSFULLY!");//Prompt for user notification
+    } catch (IOException e) {  // Exception Handler
+      JOptionPane.showMessageDialog(null,"ERROR");
+      e.printStackTrace();
+    }
+    return pth;
+    }
+    int RemoveItem(int position){
+        jTable1.setValueAt(0,position-1,0);            //setting zero or empty values to cell in the table 
+        jTable1.setValueAt("",position-1,1);           //setting zero or empty values to cell in the table  
+        jTable1.setValueAt("",position-1,2);           //setting zero or empty values to cell in the table  
+        jTable1.setValueAt(0,position-1,3);            //setting zero or empty values to cell in the table 
+        jTable1.setValueAt("",position-1,4);           //setting zero or empty values to cell in the table  
+        jTable1.setValueAt("",position-1,5);           //setting zero or empty values to cell in the table  
+        jTable1.setValueAt(0,position-1,6);            //setting zero or empty values to cell in the table
+        return  position;
+            
+        }
+    String searchItem(String Itemname){
+            DefaultTableModel  tablem = (DefaultTableModel) jTable1.getModel();
+        TableRowSorter<DefaultTableModel> tablem2 = new TableRowSorter<>(tablem);// TABLE SEARCH FUNCTIONALITY
+        jTable1.setRowSorter(tablem2);
+        tablem2.setRowFilter(RowFilter.regexFilter(Itemname));
+            
+        return Itemname;
+        }
+        int UpdateQuantity(int newQuantity,int pos){
+jTable1.setValueAt(newQuantity,pos-1,3);            //Updating new Quantity
+            
+        return newQuantity;
+        }
+    double UpdatePrice(double newPrice,int pos){  //Updating new Price
+jTable1.setValueAt(newPrice,pos-1,6);      
+        return  newPrice;
+            
+        }
+    String UpdateCondition(String newCondition,int pos){ //Updating new Condition
+jTable1.setValueAt(newCondition,pos-1,4);            
+            
+        return newCondition;
+        }
+    
+    
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+        jButton1 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        jButton3 = new javax.swing.JButton();
+        jButton4 = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
+        jButton6 = new javax.swing.JButton();
+        jButton7 = new javax.swing.JButton();
+        jButton8 = new javax.swing.JButton();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jButton9 = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
+
+        jLabel1.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel1.setText("HOME INVENTORY APPLICATION");
+
+        jTable1.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
+            },
+            new String [] {
+                "S/N", "NAME_OF_ITEM", "CATEGORY_OF_ITEM", "QUANTITY_OF_ITEM", "CONDITION_OF_ITEM", "LOCATION_OF_ITEM", "PRICE_OF_ITEM"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(jTable1);
+        if (jTable1.getColumnModel().getColumnCount() > 0) {
+            jTable1.getColumnModel().getColumn(6).setResizable(false);
+        }
+
+        jButton1.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton1.setText("UPDATE QUANTITY");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
+
+        jButton2.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton2.setText("UPDATE CONDITION");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+
+        jButton3.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton3.setText("UPDATE PRICE");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+
+        jButton4.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton4.setText("SAVE ITEMS");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
+
+        jButton5.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton5.setText("ADD ITEM");
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
+
+        jButton6.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton6.setText("REMOVE ITEM");
+        jButton6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton6ActionPerformed(evt);
+            }
+        });
+
+        jButton7.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton7.setText("SEARCH ITEM");
+        jButton7.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton7ActionPerformed(evt);
+            }
+        });
+
+        jButton8.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton8.setText("LOAD ITEMS");
+        jButton8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton8ActionPerformed(evt);
+            }
+        });
+
+        jLabel2.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+
+        jLabel3.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jLabel3.setText("DATE:");
+
+        jButton9.setFont(new java.awt.Font("Tahoma", 1, 11)); // NOI18N
+        jButton9.setText("PRINT TABLE");
+        jButton9.setToolTipText("CLICK THIS TO PRINT OUT THE HOME INVENTORY RECORDS");
+        jButton9.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton9ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(57, 57, 57)
+                                .addComponent(jLabel1)
+                                .addGap(67, 67, 67)
+                                .addComponent(jLabel3)
+                                .addGap(43, 43, 43)
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(36, 36, 36)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(37, 37, 37)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jButton4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton9, javax.swing.GroupLayout.DEFAULT_SIZE, 122, Short.MAX_VALUE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 162, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(29, 29, 29)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton1)
+                    .addComponent(jButton2)
+                    .addComponent(jButton3)
+                    .addComponent(jButton4)
+                    .addComponent(jButton5))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton6)
+                    .addComponent(jButton7)
+                    .addComponent(jButton8)
+                    .addComponent(jButton9))
+                .addContainerGap(128, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+int response = JOptionPane.showConfirmDialog(null,"ARE YOU SURE YOU WANT TO CLOSE THE HOME INVENTORY APP?");
+if(response==0){   // Checking response from User whether to Close the Application or Not
+    System.exit(1);
+}return;
+    }//GEN-LAST:event_formWindowClosing
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+  //JOptionPane.showMessageDialog(null,"");
+               String ans1 = JOptionPane.showInputDialog("PLEASE ENTER THE NEW QUANTITY");//getting values for new quantity
+        String ans2 = JOptionPane.showInputDialog("UPDATE QUANTITY FROM WHICH ROW?");
+        int q1 = Integer.parseInt(ans1); //Converting from String data type to Integer
+        int q2 = Integer.parseInt(ans2);  //Converting from String data type to Integer
+        UpdateQuantity(q1,q2); //Updating Quantity using the return Method in Java
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+String ans1 = JOptionPane.showInputDialog("PLEASE ENTER THE NEW CONDITION"); //getting values for new Condition
+        String ans2 = JOptionPane.showInputDialog("UPDATE CONDITION FROM WHICH ROW?"); 
+        //int q1 = Integer.parseInt(ans1);
+        int q2 = Integer.parseInt(ans2);//Converting from String data type to Integer
+        UpdateCondition(ans1,q2); //Updating Condition using the return Method in Java
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+String ans1 = JOptionPane.showInputDialog("PLEASE ENTER THE NEW PRICE"); //getting values for new Price
+        String ans2 = JOptionPane.showInputDialog("UPDATE PRICE FROM WHICH ROW?");
+        double q1 = Double.parseDouble(ans1); //Converting from String data type to Double
+        int q2 = Integer.parseInt(ans2); //Converting from String data type to Integer
+        UpdatePrice(q1,q2); //Updating Price using the return Method in Java
+
+    }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+
+        JFileChooser ch = new JFileChooser(); //Using the File Chooser Save Dialog Box in Java
+       ch.setDialogTitle("SAVE INVENTORY ITEMS ");//setting the Name of the Save Dialog Box
+       ch.showSaveDialog(ch);//Displays the Save dialog box
+    
+     File    f = ch.getSelectedFile(); //getting the filename written by user
+          String pth = f.getPath(); // getting the path
+     saveItems(pth);     //Saving the Record to text file using the return Method in Java
+         
+
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton8ActionPerformed
+JFileChooser ch = new JFileChooser();// Creating an Instance of the File Chooser
+   
+     ch.setDialogTitle("LOAD INVENTORY ITEMS");// setting the Title for the File Chooser Dialog Box
+    ch.showOpenDialog(ch); //Display the Dialog Box
+        File f = ch.getSelectedFile();// getting the file selected by the User
+        
+         String path = f.getPath(); // getting the selected path from file
+         loadItems(path); // Loading the Home Inventory Items Using Java return Method
+         
+    }//GEN-LAST:event_jButton8ActionPerformed
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+ clock = new SimpleDateFormat("HH:mm:ss__dd/MM/yyyy").format(Calendar.getInstance().getTime());//Using the Date/Time method in Java
+
+jLabel2.setText(clock); //setting the date and time to the GUI
+
+    }//GEN-LAST:event_formWindowOpened
+
+    private void jButton6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton6ActionPerformed
+String ans1 = JOptionPane.showInputDialog("REMOVE ITEM FROM WHICH ROW?");
+int q1 = Integer.parseInt(ans1);//Converting from String data type to Double
+        RemoveItem(q1);//Removing the item using the return Method in Java
+    }//GEN-LAST:event_jButton6ActionPerformed
+
+    private void jButton7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton7ActionPerformed
+String itemName = JOptionPane.showInputDialog("SEARCH WHICH ITEM");// getting the item to search for
+if (itemName.equalsIgnoreCase("")||itemName==null){
+    return;     //Return back to original table if the user does not enter any value
+}else
+searchItem(itemName); // searching for the item in the table using the return Method in Java
+    }//GEN-LAST:event_jButton7ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+panel1 = new JPanel(); //Creating Panel for adding Items to the table
+panel2 = new JPanel(); //Creating Panel for adding Items to the table
+panel3 = new JPanel(); //Creating Panel for adding Items to the table
+        l1 = new JLabel("S/N:");
+        l2 = new JLabel("NAME_OF_ITEM:");
+l3 = new JLabel("CATEGORY_OF_ITEM:"); //Creating JLabels for adding Items to the table
+l4 = new JLabel("QUANTITY_OF_ITEM:"); //Creating JLabels for adding Items to the table
+l5 = new JLabel("CONDITION_OF_ITEM:"); //Creating JLabels for adding Items to the table
+l6 = new JLabel("LOCATION_OF_ITEM:"); //Creating JLabels for adding Items to the table
+l7 = new JLabel("PRICE_OF_ITEM:"); //Creating JLabels for adding Items to the table
+
+f1 = new JTextField(15); //Creating textfields for adding Items to the table
+f2 = new JTextField(15); //Creating textfields for adding Items to the table
+f3 = new JTextField(15); //Creating textfields for adding Items to the table
+f4 = new JTextField(15); //Creating textfields for adding Items to the table
+f5 = new JTextField(15); //Creating textfields for adding Items to the table
+f6 = new JTextField(15); //Creating textfields for adding Items to the table
+f7 = new JTextField(15); //Creating textfields for adding Items to the table
+panel1.add(l1);  //adding components to Panel 
+panel1.add(f1);  //adding components to Panel 
+panel1.add(l2);  //adding components to Panel 
+panel1.add(f2);  //adding components to Panel 
+panel1.add(l3);  //adding components to Panel 
+panel1.add(f3);  //adding components to Panel 
+panel2.add(l4);  //adding components to Panel 
+panel2.add(f4);  //adding components to Panel 
+panel2.add(l5);  //adding components to Panel 
+panel2.add(f5);  //adding components to Panel 
+panel2.add(l6);  //adding components to Panel 
+panel2.add(f6);  //adding components to Panel 
+panel2.add(l7);  //adding components to Panel 
+panel2.add(f7);  //adding components to Panel 
+// adding items to table
+        JOptionPane.showMessageDialog(null,panel1);// dialog box to add item to table
+                JOptionPane.showMessageDialog(null,panel2); // dialog box to add item to table
+                String it1 = f1.getText(); //getting items from user input
+                String it2 = f2.getText(); //getting items from user input
+                String it3 = f3.getText(); //getting items from user input
+                String it4 = f4.getText(); //getting items from user input
+                String it5 = f5.getText(); //getting items from user input
+                String it6 = f6.getText(); //getting items from user input
+                String it7 = f7.getText(); //getting items from user input
+                
+                int ite1 = Integer.parseInt(it1); //Converting to the Appropriate datatype
+                double ite7 = Double.parseDouble(it7); //Converting to the Appropriate datatype
+                int ite4 = Integer.parseInt(it4); //Converting to the Appropriate datatype
+                
+                addItem(ite1,it2,it3,ite4,it5,it6,ite7);//adding items using the return method in Java
+    }//GEN-LAST:event_jButton5ActionPerformed
+
+    private void jButton9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton9ActionPerformed
+    try {     // Error Handler for a Robust Application
+        jTable1.print();// Printing the records in the Table
+    } catch (PrinterException ex) { // Exception Handler
+        
+    }
+    }//GEN-LAST:event_jButton9ActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(HomeInventory.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(HomeInventory.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(HomeInventory.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(HomeInventory.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new HomeInventory().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
+    private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
+    private javax.swing.JButton jButton6;
+    private javax.swing.JButton jButton7;
+    private javax.swing.JButton jButton8;
+    private javax.swing.JButton jButton9;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
+    // End of variables declaration//GEN-END:variables
+}
